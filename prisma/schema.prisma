@@ -24,12 +24,13 @@ model Role {
 model User {
   id            String   @id @default(uuid()) @db.Uuid
   role_id       Int
+  username      String   @unique @db.VarChar(50)
   name          String   @db.VarChar(150)
-  email         String   @unique @db.VarChar(255)
+  email         String?  @unique @db.VarChar(255)
   password_hash String   @db.VarChar(255)
   is_active     Boolean  @default(true)
   created_at    DateTime @default(now()) @db.Timestamptz(6)
-  updated_at    DateTime @updated_at @db.Timestamptz(6)
+  updated_at    DateTime @updatedAt @db.Timestamptz(6)
 
   role Role @relation(fields: [role_id], references: [id], onDelete: Restrict)
 
@@ -47,7 +48,6 @@ model User {
   updated_home_settings HomeSetting[] @relation("HomeSettingUpdatedBy")
 
   @@index([role_id])
-  @@index([email])
   @@map("users")
 }
 
@@ -107,13 +107,12 @@ model Profile {
   created_by   String?  @db.Uuid
   updated_by   String?  @db.Uuid
   created_at   DateTime @default(now()) @db.Timestamptz(6)
-  updated_at   DateTime @updated_at @db.Timestamptz(6)
+  updated_at   DateTime @updatedAt @db.Timestamptz(6)
 
   image   Media? @relation(fields: [image_id], references: [id], onDelete: SetNull)
   creator User?  @relation("ProfileCreatedBy", fields: [created_by], references: [id], onDelete: SetNull)
   updater User?  @relation("ProfileUpdatedBy", fields: [updated_by], references: [id], onDelete: SetNull)
 
-  @@index([slug])
   @@index([sort_order])
   @@map("profiles")
 }
@@ -133,7 +132,7 @@ model Official {
   created_by  String?  @db.Uuid
   updated_by  String?  @db.Uuid
   created_at  DateTime @default(now()) @db.Timestamptz(6)
-  updated_at  DateTime @updated_at @db.Timestamptz(6)
+  updated_at  DateTime @updatedAt @db.Timestamptz(6)
 
   image   Media? @relation(fields: [image_id], references: [id], onDelete: SetNull)
   creator User?  @relation("OfficialCreatedBy", fields: [created_by], references: [id], onDelete: SetNull)
@@ -171,13 +170,12 @@ model Post {
   author_id    String     @db.Uuid
   published_at DateTime?  @db.Timestamptz(6)
   created_at   DateTime   @default(now()) @db.Timestamptz(6)
-  updated_at   DateTime   @updated_at @db.Timestamptz(6)
+  updated_at   DateTime   @updatedAt @db.Timestamptz(6)
 
   thumbnail Media?       @relation(fields: [thumbnail_id], references: [id], onDelete: SetNull)
   author    User         @relation(fields: [author_id], references: [id], onDelete: Restrict)
   reviews   PostReview[]
 
-  @@index([slug])
   @@index([status])
   @@index([author_id])
   @@index([published_at])
@@ -212,7 +210,7 @@ model Map {
   image_id    String?  @db.Uuid
   updated_by  String?  @db.Uuid
   created_at  DateTime @default(now()) @db.Timestamptz(6)
-  updated_at  DateTime @updated_at @db.Timestamptz(6)
+  updated_at  DateTime @updatedAt @db.Timestamptz(6)
 
   image     Media?        @relation(fields: [image_id], references: [id], onDelete: SetNull)
   updater   User?         @relation("MapUpdatedBy", fields: [updated_by], references: [id], onDelete: SetNull)
@@ -234,7 +232,7 @@ model MapLocation {
   created_by    String?  @db.Uuid
   updated_by    String?  @db.Uuid
   created_at    DateTime @default(now()) @db.Timestamptz(6)
-  updated_at    DateTime @updated_at @db.Timestamptz(6)
+  updated_at    DateTime @updatedAt @db.Timestamptz(6)
 
   map     Map    @relation(fields: [map_id], references: [id], onDelete: Cascade)
   media   Media? @relation(fields: [media_id], references: [id], onDelete: SetNull)
@@ -257,7 +255,7 @@ model Contact {
   phone      String?  @db.VarChar(50)
   email      String?  @db.VarChar(255)
   extra_info String?  @db.Text
-  updated_at DateTime @updated_at @db.Timestamptz(6)
+  updated_at DateTime @updatedAt @db.Timestamptz(6)
 
   @@map("contacts")
 }
@@ -275,7 +273,7 @@ model HomeSetting {
   about_description String   @db.Text
   about_image_id    String?  @db.Uuid
   updated_by        String?  @db.Uuid
-  updated_at        DateTime @updated_at @db.Timestamptz(6)
+  updated_at        DateTime @updatedAt @db.Timestamptz(6)
 
   hero_image  Media? @relation("HomeHeroImage", fields: [hero_image_id], references: [id], onDelete: SetNull)
   about_image Media? @relation("HomeAboutImage", fields: [about_image_id], references: [id], onDelete: SetNull)
