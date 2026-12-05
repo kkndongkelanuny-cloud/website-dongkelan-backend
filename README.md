@@ -1,65 +1,52 @@
-# Website Informasi Padukuhan Dongkelan - Backend API
+# Website Informasi Padukuhan Dongkelan — Backend API
 
-Backend service untuk Website Informasi dan Pengelolaan Konten (CMS) Padukuhan Dongkelan.
+Backend service (REST API + CMS) untuk Website Resmi Padukuhan Dongkelan, Kalurahan Sidorejo, Kapanewon Godean, Kabupaten Sleman, DIY (Program Kerja KKN UNY).
 
-## 🛠️ Tech Stack
+📖 **Dokumentasi Endpoint Lengkap:** Lihat [API_DOCS.md](./API_DOCS.md)
 
-- **Runtime:** Node.js (v24+)
+## Tech Stack
+- **Runtime:** Node.js (v20+ / v24)
 - **Framework:** Express.js
-- **Database:** PostgreSQL (v14+)
-- **ORM:** Prisma ORM
-- **Authentication:** Express Session + connect-pg-simple + bcrypt
-- **Media Storage:** Cloudinary
+- **Database:** PostgreSQL (v14+) + Prisma ORM
+- **Authentication:** `express-session` + `connect-pg-simple` + `bcryptjs` + `svg-captcha`
+- **Validation & Security:** `zod`, `helmet`, `express-rate-limit`, `cors`
+- **Media Storage:** Hybrid (`multer` + **Cloudinary**, fallback lokal `/uploads` saat development)
 
----
+## Fitur Backend
+1. Autentikasi admin berbasis session PostgreSQL (`username` + `password` + `captcha` SVG) + proteksi RBAC (`SUPERADMIN`, `EDITOR`) + `change-password`.
+2. Manajemen akun pengelola khusus `SUPERADMIN` (tambah editor, reset password, aktif/nonaktifkan akun dengan proteksi anti-lockout).
+3. Upload & hapus gambar (JPG/PNG/WebP maks 5 MB) dengan penyimpanan hybrid lokal/Cloudinary.
+4. CMS Berita CRUD (`DRAFT` & `PUBLISHED`, slug unik otomatis, ringkasan otomatis) + API publik dengan pencarian (`?search=`) dan pagination (`?page=&limit=`).
+5. API Konten Dinamis untuk Beranda (`home_settings`), Kontak (`contacts`), Profil & Organisasi (`profiles`), serta Peta & Titik Lokasi (`maps`, `map_locations`).
+6. Audit log aktivitas CMS (`audit_logs`).
 
-## 🗄️ Struktur Database (13 Tabel)
-
-1. **`roles`**: Hak akses pengguna (`SUPERADMIN`, `EDITOR`).
-2. **`users`**: Akun pengelola CMS dan admin padukuhan.
-3. **`sessions`**: Sesi autentikasi login (kompatibel `connect-pg-simple`).
-4. **`media`**: Metadata media gambar/dokumen yang diunggah ke Cloudinary.
-5. **`profiles`**: Konten profil (Profil Padukuhan, Sejarah Padukuhan, Potensi Padukuhan).
-6. **`officials`**: Struktur perangkat dan pamong Padukuhan Dongkelan.
-7. **`posts`**: Artikel dan berita padukuhan (`DRAFT`, `PENDING`, `PUBLISHED`, `REJECTED`).
-8. **`post_reviews`**: Riwayat persetujuan berita oleh Superadmin / Editor.
-9. **`maps`**: Peta utama wilayah Padukuhan Dongkelan (*Singleton, ID = 1*).
-10. **`map_locations`**: Titik lokasi interaktif dengan koordinat `Decimal(10, 7)`.
-11. **`contacts`**: Informasi kontak dan sekretariat padukuhan (*Singleton, ID = 1*).
-12. **`home_settings`**: Konfigurasi tampilan Hero dan Tentang Kami pada beranda (*Singleton, ID = 1*).
-13. **`audit_logs`**: Rekam jejak seluruh aktivitas perubahan data di CMS.
-
----
-
-## 🚀 Panduan Menjalankan Proyek
+## Menjalankan Secara Lokal
 
 ### 1. Salin Environment Variables
-Salin file `.env.example` menjadi `.env` lalu sesuaikan konfigurasi database Anda:
 ```bash
 cp .env.example .env
 ```
-
-Isi file `.env`:
-```env
-PORT=5000
-NODE_ENV=development
-DATABASE_URL="postgresql://postgres:PASSWORD@localhost:5432/website_dongkelan?schema=public"
-SESSION_SECRET="your_secret_key"
-```
+Sesuaikan `DATABASE_URL` dan `SESSION_SECRET` di `.env`.
 
 ### 2. Instalasi Dependensi
 ```bash
 npm install
 ```
 
-### 3. Migrasi Database & Seed
+### 3. Migrasi Database & Seed Awal
 ```bash
+npx prisma migrate deploy
 npx prisma generate
-npx prisma migrate dev
-node prisma/seed.js
+npm run prisma:seed
 ```
+Akun Superadmin awal hasil seed: `username: admin` (ganti segera sebelum produksi).
 
-Atau lakukan import langsung dari dump file database:
+### 4. Jalankan Server
 ```bash
-psql -U postgres -d website_dongkelan -f database_dump.sql
+# Development
+npm run dev
+
+# Production
+npm start
 ```
+Server berjalan di `http://localhost:5000` (uji melalui `GET http://localhost:5000/api/health`).
