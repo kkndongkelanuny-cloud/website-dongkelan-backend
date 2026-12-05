@@ -8,6 +8,7 @@ const authRoutes = require('./routes/auth.routes');
 const mediaRoutes = require('./routes/media.routes');
 const postRoutes = require('./routes/post.routes');
 const adminPostRoutes = require('./routes/adminPost.routes');
+const adminUserRoutes = require('./routes/adminUser.routes');
 const { LOCAL_UPLOAD_DIR } = require('./services/media.service');
 const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
 
@@ -64,6 +65,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/media', mediaRoutes);
 app.use('/api/posts', postRoutes);
 app.use('/api/admin/posts', adminPostRoutes);
+app.use('/api/admin/users', adminUserRoutes);
 
 // 404 & Global Error Handler
 app.use(notFoundHandler);

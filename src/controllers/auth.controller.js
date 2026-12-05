@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const svgCaptcha = require('svg-captcha');
 const { z } = require('zod');
 const prisma = require('../config/prisma');
+const { changePasswordSchema } = require('../validators/user.validator');
 
 const CAPTCHA_TTL_MS = 5 * 60 * 1000; // Captcha berlaku 5 menit
 
@@ -176,9 +177,64 @@ async function logout(req, res, next) {
   }
 }
 
+async function changePassword(req, res, next) {
+  try {
+    const parsed = changePasswordSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: 'Data ubah password tidak valid.',
+        errors: parsed.error.flatten().fieldErrors,
+      });
+    }
+
+    const { currentPassword, newPassword } = parsed.data;
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'Akun tidak ditemukan.' });
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password_hash);
+    if (!isMatch) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password saat ini tidak sesuai.',
+      });
+    }
+
+    const newHash = await bcrypt.hash(newPassword, 12);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { password_hash: newHash },
+    });
+
+    try {
+      await prisma.auditLog.create({
+        data: {
+          user_id: user.id,
+          action: 'CHANGE_PASSWORD',
+          entity_type: 'USER',
+          entity_id: user.id,
+          details: { ip: req.ip },
+        },
+      });
+    } catch (logErr) {
+      console.error('[AuditLog] Gagal mencatat change password:', logErr.message);
+    }
+
+    return res.json({
+      success: true,
+      message: 'Password berhasil diperbarui.',
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getCaptcha,
   login,
   getMe,
   logout,
+  changePassword,
 };
