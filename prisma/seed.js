@@ -81,6 +81,84 @@ async function main() {
     },
   });
 
+  console.log('4. Seeding default profiles & map locations...');
+  const defaultProfiles = [
+    {
+      slug: 'sejarah',
+      title: 'Sejarah Padukuhan Dongkelan',
+      content:
+        'Padukuhan Dongkelan merupakan salah satu padukuhan yang berada di wilayah Kalurahan Sidorejo, Kapanewon Godean, Kabupaten Sleman, Daerah Istimewa Yogyakarta. Masyarakat Padukuhan Dongkelan dikenal menjunjung tinggi nilai gotong royong, kerukunan, serta pelestarian budaya lokal.',
+      sort_order: 1,
+    },
+    {
+      slug: 'potensi',
+      title: 'Potensi dan Keunggulan Wilayah',
+      content:
+        'Padukuhan Dongkelan memiliki potensi pertanian lahan subur khas wilayah Godean, peternakan rakyat, serta berbagai usaha mikro kecil dan menengah (UMKM) warga yang terus berkembang.',
+      sort_order: 2,
+    },
+    {
+      slug: 'lpm',
+      title: 'Lembaga Pemberdayaan Masyarakat (LPM)',
+      content:
+        'Lembaga Pemberdayaan Masyarakat (LPM) Padukuhan Dongkelan berperan sebagai mitra perangkat padukuhan dalam merencanakan, menggerakkan, dan mengawal pembangunan berbasis partisipasi warga.',
+      sort_order: 3,
+    },
+    {
+      slug: 'karang-taruna',
+      title: 'Karang Taruna Padukuhan Dongkelan',
+      content:
+        'Karang Taruna merupakan wadah pengembangan generasi muda Padukuhan Dongkelan dalam bidang sosial, kepemudaan, olahraga, seni budaya, serta kegiatan kemasyarakatan.',
+      sort_order: 4,
+    },
+  ];
+
+  for (const prof of defaultProfiles) {
+    await prisma.profile.upsert({
+      where: { slug: prof.slug },
+      update: {},
+      create: {
+        ...prof,
+        is_published: true,
+      },
+    });
+  }
+
+  const existingLocCount = await prisma.mapLocation.count({ where: { map_id: 1 } });
+  if (existingLocCount === 0) {
+    await prisma.mapLocation.createMany({
+      data: [
+        {
+          map_id: 1,
+          name: 'Masjid Prawirosetiko',
+          location_type: 'IBADAH',
+          description: 'Pusat kegiatan ibadah, pengajian, dan pembinaan keagamaan warga Padukuhan Dongkelan.',
+          latitude: -7.76895,
+          longitude: 110.29325,
+          is_active: true,
+        },
+        {
+          map_id: 1,
+          name: 'Masjid Al-Furqon',
+          location_type: 'IBADAH',
+          description: 'Tempat ibadah dan kegiatan sosial kemasyarakatan warga sekitar Padukuhan Dongkelan.',
+          latitude: -7.76985,
+          longitude: 110.29415,
+          is_active: true,
+        },
+        {
+          map_id: 1,
+          name: 'Balai Padukuhan Dongkelan',
+          location_type: 'FASILITAS_UMUM',
+          description: 'Pusat musyawarah warga, pertemuan RT/RW, posyandu, dan layanan masyarakat padukuhan.',
+          latitude: -7.7694,
+          longitude: 110.2937,
+          is_active: true,
+        },
+      ],
+    });
+  }
+
   console.log('Seeding selesai dengan sukses!');
 }
 
